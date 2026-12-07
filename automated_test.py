@@ -929,6 +929,18 @@ def test_minimum_size():
   out_mips = tinybrain.downsample_segmentation(labels, factor=(2,2,1), num_mips=1)
   assert out_mips[0].shape == (50,1,100)  
 
+def test_3x3x1_average_downsample():
+  img = np.ones((3, 4, 2), dtype=np.uint8)
+  result = tinybrain.downsample_with_averaging(img, (3, 3, 1))
+  gt = np.ones([ 2, 1, 2 ], dtype=np.uint8)
+  assert np.all(result == gt)
+
+def test_3x3x1_average_downsample_bigger():
+  img = np.ones((1024, 1024, 100), dtype=np.uint8)
+  result = tinybrain.downsample_with_averaging(img, (3, 3, 1))
+  gt = np.ones([ 342, 342, 100 ], dtype=np.uint8)
+  assert np.all(result == gt)
+
 def test_4x4x4_downsample_segmentation():
   """Making sure that 4x isotropic downsampling works correctly.
 
