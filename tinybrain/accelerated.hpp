@@ -463,24 +463,19 @@ T* _average_pooling_generic_single_mip(
 
   const size_t ovoxels = osx * osy * osz;
 
-  const bool odd_x = (sx % stride_x) > 0;
-  const bool odd_y = (sy % stride_y) > 0;
-  const bool odd_z = (sz % stride_z) > 0;
-
   if (out == NULL) {
     out = new T[ovoxels]();
   }
 
   size_t grid_i = 0;
 
+  for (size_t z = 0; z < sz; z += stride_z) {
+    for (size_t y = 0; y < sy; y += stride_y) {
+      for (size_t x = 0; x < sx; x += stride_x, grid_i++) {
 
-  for (size_t z = 0; z < sz; z += osz) {
-    for (size_t y = 0; y < sy; y += osy) {
-      for (size_t x = 0; x < sx; x += osx, grid_i++) {
-
-        const size_t max_z = z + osz > sz ? (sz - z) : osz;
-        const size_t max_y = y + osy > sy ? (sy - y) : osy;
-        const size_t max_x = x + osx > sx ? (sx - x) : osx;
+        const size_t max_z = (z + stride_z) > sz ? (sz - z) : stride_z;
+        const size_t max_y = (y + stride_y) > sy ? (sy - y) : stride_y;
+        const size_t max_x = (x + stride_x) > sx ? (sx - x) : stride_x;
 
         uint64_t accum = 0;
         uint64_t nonzero = 0;
