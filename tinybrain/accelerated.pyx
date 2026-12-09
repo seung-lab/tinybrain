@@ -80,21 +80,20 @@ ctypedef fused NUMBER:
 
 def average_pooling(
   channel:np.ndarray,
-  factor:list[int],
+  factor:tuple[int,int,int],
   num_mips:int,
   sparse:bool = False
 ):
-  factor_tup = tuple(factor)
-  if factor_tup in ((2,2), (2,2,1), (2,2,1,1), (2,2,1,1,1)):
+  if factor in ((2,2), (2,2,1), (2,2,1,1), (2,2,1,1,1)):
     return average_pooling_2x2(channel, num_mips, sparse)
-  elif factor_tup in ((2,2,2), (2,2,2,1), (2,2,2,1,1)):
+  elif factor in ((2,2,2), (2,2,2,1), (2,2,2,1,1)):
     return average_pooling_2x2x2(channel, num_mips, sparse)
   elif num_mips > 1:
     raise NotImplementedError("Multiple mips not yet implemented for C++ accelerated generic downsampling.")
   elif channel.ndim > 3:
     raise NotImplementedError("4D and 5D not yet implemented for C++ accelerated generic downsampling.")
 
-  return _average_pooling_generic_single_mip_py(channel, factor_tup, sparse)
+  return _average_pooling_generic_single_mip_py(channel, factor, sparse)
 
 ### AVERAGE POOLING 2x2 ####
 
