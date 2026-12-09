@@ -461,7 +461,7 @@ T* _average_pooling_generic_single_mip(
   const size_t osy = (sy + stride_y - 1) / stride_y;
   const size_t osz = (sz + stride_z - 1) / stride_z;
 
-  const size_t ovoxels = osx * osy * osz * osw * osv;
+  const size_t ovoxels = osx * osy * osz;
 
   const bool odd_x = (sx % stride_x) > 0;
   const bool odd_y = (sy % stride_y) > 0;

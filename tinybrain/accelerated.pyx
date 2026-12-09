@@ -84,17 +84,17 @@ def average_pooling(
   num_mips:int,
   sparse:bool = False
 ):
-  factor = tuple(factor)
-  if factor in ((2,2), (2,2,1), (2,2,1,1), (2,2,1,1,1)):
+  factor_tup = tuple(factor)
+  if factor_tup in ((2,2), (2,2,1), (2,2,1,1), (2,2,1,1,1)):
     return average_pooling_2x2(channel, num_mips, sparse)
-  elif factor in ((2,2,2), (2,2,2,1), (2,2,2,1,1)):
+  elif factor_tup in ((2,2,2), (2,2,2,1), (2,2,2,1,1)):
     return average_pooling_2x2x2(channel, num_mips, sparse)
   elif num_mips > 1:
     raise NotImplementedError("Multiple mips not yet implemented for C++ accelerated generic downsampling.")
   elif channel.ndim > 3:
     raise NotImplementedError("4D and 5D not yet implemented for C++ accelerated generic downsampling.")
 
-  return _average_pooling_generic_single_mip_py(channel, factor, sparse)
+  return _average_pooling_generic_single_mip_py(channel, factor_tup, sparse)
 
 ### AVERAGE POOLING 2x2 ####
 
@@ -177,43 +177,43 @@ def _average_pooling_generic_single_mip_py(np.ndarray[NUMBER, ndim=3] channel, f
   if channel.dtype == np.uint8:
     arr_memview8u = channel
     out_memview8u = out
-    _average_pooling_2x2_single_mip[uint8_t](&arr_memview8u[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview8u[0,0,0], bool(sparse))
+    _average_pooling_generic_single_mip[uint8_t](&arr_memview8u[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview8u[0,0,0], bool(sparse))
   elif channel.dtype == np.uint16:
     arr_memview16u = channel
     out_memview16u = out
-    _average_pooling_2x2_single_mip[uint16_t](&arr_memview16u[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview16u[0,0,0], bool(sparse))
+    _average_pooling_generic_single_mip[uint16_t](&arr_memview16u[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview16u[0,0,0], bool(sparse))
   elif channel.dtype == np.uint32:
     arr_memview32u = channel
     out_memview32u = out
-    _average_pooling_2x2_single_mip[uint32_t](&arr_memview32u[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview32u[0,0,0], bool(sparse))
+    _average_pooling_generic_single_mip[uint32_t](&arr_memview32u[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview32u[0,0,0], bool(sparse))
   elif channel.dtype == np.uint64:
     arr_memview64u = channel
     out_memview64u = out
-    _average_pooling_2x2_single_mip[uint64_t](&arr_memview64u[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview64u[0,0,0], bool(sparse))
+    _average_pooling_generic_single_mip[uint64_t](&arr_memview64u[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview64u[0,0,0], bool(sparse))
   elif channel.dtype == np.int8:
     arr_memview8i = channel
     out_memview8i = out
-    _average_pooling_2x2_single_mip[int8_t](&arr_memview8i[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview8i[0,0,0], bool(sparse))
+    _average_pooling_generic_single_mip[int8_t](&arr_memview8i[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview8i[0,0,0], bool(sparse))
   elif channel.dtype == np.int16:
     arr_memview16i = channel
     out_memview16i = out
-    _average_pooling_2x2_single_mip[int16_t](&arr_memview16i[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview16i[0,0,0], bool(sparse))
+    _average_pooling_generic_single_mip[int16_t](&arr_memview16i[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview16i[0,0,0], bool(sparse))
   elif channel.dtype == np.int32:
     arr_memview32i = channel
     out_memview32i = out
-    _average_pooling_2x2_single_mip[int32_t](&arr_memview32i[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview32i[0,0,0], bool(sparse))
+    _average_pooling_generic_single_mip[int32_t](&arr_memview32i[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview32i[0,0,0], bool(sparse))
   elif channel.dtype == np.int64:
     arr_memview64i = channel
     out_memview64i = out
-    _average_pooling_2x2_single_mip[int64_t](&arr_memview64i[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview64i[0,0,0], bool(sparse))
+    _average_pooling_generic_single_mip[int64_t](&arr_memview64i[0,0,0], sx, sy, sz, fx, fy, fz, &out_memview64i[0,0,0], bool(sparse))
   elif channel.dtype == np.float32:
     arr_memviewf = channel
     out_memviewf = out
-    _average_pooling_2x2_single_mip[float](&arr_memviewf[0,0,0], sx, sy, sz, fx, fy, fz, &out_memviewf[0,0,0], bool(sparse))
+    _average_pooling_generic_single_mip[float](&arr_memviewf[0,0,0], sx, sy, sz, fx, fy, fz, &out_memviewf[0,0,0], bool(sparse))
   elif channel.dtype == np.float64:
     arr_memviewd = channel
     out_memviewd = out
-    _average_pooling_2x2_single_mip[double](&arr_memviewd[0,0,0], sx, sy, sz, fx, fy, fz, &out_memviewd[0,0,0], bool(sparse))
+    _average_pooling_generic_single_mip[double](&arr_memviewd[0,0,0], sx, sy, sz, fx, fy, fz, &out_memviewd[0,0,0], bool(sparse))
   else:
     raise TypeError("Unsupported data type. " + str(channel.dtype))
 
