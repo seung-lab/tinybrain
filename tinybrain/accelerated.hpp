@@ -447,6 +447,68 @@ T* _average_pooling_2x2_single_mip(
   return out;
 }
 
+template <typename T>
+T* _average_pooling_generic_single_mip(
+  const T* channel, 
+  const size_t sx, const size_t sy, const size_t sz, 
+  const size_t stride_x, const size_t stride_y, const size_t stride_z,
+  T* out = NULL, const bool sparse = false
+) {
+
+  const size_t sxy = sx * sy;
+
+  const size_t osx = (sx + stride_x - 1) / stride_x;
+  const size_t osy = (sy + stride_y - 1) / stride_y;
+  const size_t osz = (sz + stride_z - 1) / stride_z;
+
+  const size_t ovoxels = osx * osy * osz * osw * osv;
+
+  const bool odd_x = (sx % stride_x) > 0;
+  const bool odd_y = (sy % stride_y) > 0;
+  const bool odd_z = (sz % stride_z) > 0;
+
+  if (out == NULL) {
+    out = new T[ovoxels]();
+  }
+
+  size_t grid_i = 0;
+
+
+  for (size_t z = 0; z < sz; z += osz) {
+    for (size_t y = 0; y < sy; y += osy) {
+      for (size_t x = 0; x < sx; x += osx, grid_i++) {
+
+        const size_t max_z = z + osz > sz ? (sz - z) : osz;
+        const size_t max_y = y + osy > sy ? (sy - y) : osy;
+        const size_t max_x = x + osx > sx ? (sx - x) : osx;
+
+        uint64_t accum = 0;
+        uint64_t nonzero = 0;
+        for (size_t zi = 0; zi < max_z; zi++) {
+          for (size_t yi = 0; yi < max_y; yi++) {
+            for (size_t xi = 0; xi < max_x; xi++) {
+              uint64_t loci = (x+xi) + sx * ((y+yi) + sy * (z+zi));
+              accum += channel[loci];
+              nonzero += (channel[loci] > 0);
+            }
+          }
+        }
+
+        if (sparse) {
+          out[grid_i] = (nonzero > 0)
+            ? (accum / nonzero)
+            : 0;
+        }
+        else {
+          out[grid_i] = accum / (max_z * max_y * max_x);
+        }
+      }
+    }
+  }
+
+  return out;
+}
+
 // 2x2x2 below
 
 template <typename T, typename U>
