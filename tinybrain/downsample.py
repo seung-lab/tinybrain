@@ -54,7 +54,7 @@ def downsample_with_averaging(img, factor, num_mips=1, sparse=False):
     elif (tuple(factor) in ( (2,2,2), (2,2,2,1) )):
       return tinybrain.accelerated.average_pooling_2x2x2(img, num_mips, sparse)
     elif len(tuple(factor)) == 3:
-      return tinybrain.accelerated.average_pooling(img, factor, sparse)
+      return tinybrain.accelerated.average_pooling(img, tuple(factor), num_mips, sparse)
 
   results = []
   if np.dtype(img.dtype).itemsize < 4:
