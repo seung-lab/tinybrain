@@ -90,10 +90,20 @@ def average_pooling(
     return average_pooling_2x2x2(channel, num_mips, sparse)
   elif num_mips > 1:
     raise NotImplementedError("Multiple mips not yet implemented for C++ accelerated generic downsampling.")
-  elif channel.ndim > 3:
-    raise NotImplementedError("4D and 5D not yet implemented for C++ accelerated generic downsampling.")
 
-  return _average_pooling_generic_single_mip_py(channel, factor, sparse)
+  ndim = channel.ndim
+  while channel.ndim > 3:
+    if channel.shape[channel.ndim - 1] == 1:
+      channel = channel[...,0]
+    else:
+      raise ValueError(f"Nontrivial dimension above 3: {channel.shape[channel.ndim - 1]}")
+
+  output = _average_pooling_generic_single_mip_py(channel, factor, sparse)[0]
+
+  while output.ndim < ndim:
+    output = output[..., np.newaxis]
+
+  return [ output ]
 
 ### AVERAGE POOLING 2x2 ####
 
